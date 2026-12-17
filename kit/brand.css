@@ -1,0 +1,18 @@
+/* Kora Lab · nouvelle DA (déc. 2026) — stories 1080 x 1920 */
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/pjs-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/pjs-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/pjs-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:"Plus Jakarta Sans";src:url(fonts/pjs-800i.woff2) format("woff2");font-weight:800;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+:root{--prune:#3A1533;--prune2:#7A3A6A;--rose:#F08AA6;--rose-clair:#F7C6D4;--lav:#D8BEE8;--lav2:#B79BD0;--blanc:#FBF3F5;--trait:#E4D3DC;--gris:#5E4757}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:var(--prune);background:var(--blanc);position:relative}
+h1,h2,.titre{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.02}
+/* zone sûre Instagram : rien d'important dans les 250 px du haut ni les 340 px du bas */
+.safe{position:absolute;left:84px;right:84px;top:250px;bottom:340px;display:flex;flex-direction:column}
+.marque{align-self:flex-start;background:#fff;border-radius:40px;padding:10px 26px 10px 14px;box-shadow:0 8px 20px #3a153314;display:flex;align-items:center;gap:6px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:800;font-size:40px;letter-spacing:-.04em}
+.marque span{font-weight:400}
+.marque img{width:60px;height:60px}

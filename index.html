@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story du jour</title>
+<meta name="claude:search" content="Page mobile qui affiche la story Instagram du jour avec un bouton pour l'enregistrer dans les photos et un bouton pour la marquer comme postée. Un menu en haut ouvre la grille des stories des jours précédents. Couleurs lavande et prune, style épuré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0fa,#1c1420);--card:light-dark(#fff,#2a1f2f);--ink:light-dark(#3a1f3d,#f3e9f5);--soft:light-dark(#7a6482,#bfa9c6);--lav:light-dark(#d9ccf0,#4a3a5e);--prune:light-dark(#3a1f3d,#e7c6ee);--on:light-dark(#fff,#2a1630);--rose:#e98aa8;--ok:light-dark(#2f7d5b,#7fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:0 16px 40px}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg)}
+.bar{max-width:520px;margin:0 auto;padding:14px 16px 10px;display:flex;align-items:center;gap:12px}
+.bar h1{font-size:32px;flex:1}
+#menuBtn{width:44px;height:44px;border-radius:50%;background:var(--lav);display:grid;place-items:center}
+#menuBtn svg{transition:transform .2s}
+#menuBtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#menu{max-width:520px;margin:0 auto;padding:0 16px}
+#menu[hidden]{display:none}
+#menu button{width:100%;text-align:start;padding:14px 16px;border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 6px 20px #3a1f3d1f;margin-bottom:8px}
+.date{color:var(--soft);font-size:14px;margin:0 0 12px}
+</style>
+<header>
+  <div class="bar">
+    <h1 id="title">Story du jour</h1>
+    <button id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+    </button>
+  </div>
+  <div id="menu" hidden><button id="toggleView">Voir les autres stories</button></div>
+</header>
+
+<style>
+.story{border-radius:22px;overflow:hidden;background:var(--lav);aspect-ratio:9/16;max-height:62vh;margin:0 auto;box-shadow:0 14px 40px #3a1f3d29}
+.story img{width:100%;height:100%;object-fit:cover;display:block}
+.ex{font-size:13px;color:var(--soft);text-align:center;margin:8px 0 0}
+.acts{display:grid;gap:10px;margin-top:16px}
+.btn{min-height:52px;border-radius:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+.main{background:var(--prune);color:var(--on)}
+.post{background:var(--card);border:2px solid var(--prune)}
+.post[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.desc{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:4px}
+.desc p{margin:0 0 10px;white-space:pre-wrap}
+.desc button{font-size:14px;font-weight:600;color:var(--soft);min-height:44px;padding:0}
+.msg{font-size:14px;color:var(--soft);text-align:center;min-height:21px;margin:0}
+.empty{text-align:center;padding:60px 10px;color:var(--soft)}
+</style>
+<main>
+<section id="today">
+  <p class="date" id="date"></p>
+  <div class="story"><img id="img" alt=""></div>
+  <p class="ex" id="ex" hidden>Story d'exemple, en attendant la première de la tâche planifiée</p>
+  <div class="acts">
+    <button class="btn main" id="dl">Télécharger dans Photos</button>
+    <button class="btn post" id="posted" aria-pressed="false">Posté</button>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</section>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#grid button{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--lav);padding:0}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid span{position:absolute;left:6px;bottom:6px;font-size:13px;font-weight:600;background:#fffffff0;color:#3a1f3d;border-radius:8px;padding:1px 7px}
+#grid i{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
+</style>
+<section id="all" hidden>
+  <div id="grid"></div>
+</section>
+<p class="empty" id="empty" hidden>Aucune story pour l'instant.</p>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+let list=[],cur=null,dl=null;
+const store={get(){try{return JSON.parse(localStorage.getItem('kora-posted')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('kora-posted',JSON.stringify(o))}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const d=new Date(),todayKey=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const nice=k=>{const[y,m,j]=k.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+const short=k=>{const[y,m,j]=k.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3500)};
+
+function show(s){
+  cur=s;
+  $('title').textContent=s.date===todayKey?'Story du jour':'Story du '+short(s.date);
+  $('date').textContent=nice(s.date);
+  $('img').src=s.image;$('img').alt='Story du '+nice(s.date);
+  $('ex').hidden=!s.exemple;
+  const p=!!store.get()[s.date];
+  $('posted').setAttribute('aria-pressed',p);
+  $('posted').textContent=p?'Posté ✓':'Posté';
+  $('msg').textContent='';
+}
+function grid(){
+  const done=store.get(),g=$('grid');g.textContent='';
+  list.forEach(s=>{
+    const b=document.createElement('button');b.setAttribute('aria-label','Story du '+nice(s.date));
+    const im=document.createElement('img');im.src=s.image;im.alt='';im.loading='lazy';
+    const sp=document.createElement('span');sp.textContent=short(s.date);
+    b.append(im,sp);
+    if(done[s.date]){const i=document.createElement('i');i.textContent='✓';b.append(i)}
+    b.onclick=()=>{location.hash='';show(s);view()};
+    g.append(b);
+  });
+}
+function view(){
+  const all=location.hash==='#archives';
+  $('all').hidden=!all;$('today').hidden=all||!cur;
+  $('toggleView').textContent=all?'Revenir à la story du jour':'Voir les autres stories';
+  if(all){$('title').textContent='Toutes les stories';grid()}else if(cur)show(cur);
+  closeMenu();scrollTo(0,0);
+}
+function closeMenu(){$('menu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
+$('menuBtn').onclick=()=>{const o=$('menu').hidden;$('menu').hidden=!o;$('menuBtn').setAttribute('aria-expanded',o)};
+$('toggleView').onclick=()=>{if(location.hash==='#archives'){location.hash='';const t=list.find(s=>s.date===todayKey)||list[0];if(t)show(t)}else location.hash='archives';view()};
+addEventListener('hashchange',view);
+
+$('posted').onclick=()=>{const o=store.get();o[cur.date]=!o[cur.date];if(!o[cur.date])delete o[cur.date];store.set(o);show(cur);if(o[cur.date])say('Story marquée comme postée')};
+$('dl').onclick=async()=>{
+  if(!dl){say('Reste appuyé sur l\u2019image puis « Enregistrer dans Photos »');return}
+  try{
+    const blob=await (await fetch(cur.image)).blob();
+    const ext=(cur.image.split('.').pop()||'jpg').toLowerCase();
+    await dl.save({filename:`story-kora-lab-${cur.date}.${ext}`,data:blob});
+    say('Choisis « Enregistrer l\u2019image » si on te le propose');
+  }catch(e){
+    if(e&&e.code==='declined')return;
+    say('Reste appuyé sur l\u2019image puis « Enregistrer dans Photos »');
+  }
+};
+
+fetch('stories/stories.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{
+  list=(Array.isArray(a)?a:[]).filter(s=>s&&s.date&&s.image).sort((x,y)=>y.date.localeCompare(x.date));
+  if(!list.length){$('today').hidden=true;$('empty').hidden=false;return}
+  show(list.find(s=>s.date===todayKey)||list[0]);view();
+}).catch(()=>{$('today').hidden=true;$('empty').hidden=false});
+
+window.claude?.use?.('downloads').then(x=>{dl=x}).catch(()=>{});
+}
+</script>
+</body>
+</html>
