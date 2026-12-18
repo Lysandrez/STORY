@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -88,7 +89,7 @@ const $=i=>document.getElementById(i);
 let list=[],cur=null,dl=null;
 const store={get(){try{return JSON.parse(localStorage.getItem('kora-posted')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('kora-posted',JSON.stringify(o))}catch(e){}}};
 const pad=n=>String(n).padStart(2,'0');
-const d=new Date(),todayKey=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let d=new Date(),todayKey=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const nice=k=>{const[y,m,j]=k.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
 const short=k=>{const[y,m,j]=k.split('-').map(Number);return new Date(y,m-1,j).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
 const say=t=>{$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3500)};
@@ -142,14 +143,23 @@ $('dl').onclick=async()=>{
   }
 };
 
-fetch('stories/stories.json',{cache:'no-store'}).then(r=>r.json()).then(a=>{
-  list=(Array.isArray(a)?a:[]).filter(s=>s&&s.date&&s.image).sort((x,y)=>y.date.localeCompare(x.date));
-  if(!list.length){$('today').hidden=true;$('empty').hidden=false;return}
-  show(list.find(s=>s.date===todayKey)||list[0]);view();
-}).catch(()=>{$('today').hidden=true;$('empty').hidden=false});
+function load(){
+  const n=new Date();todayKey=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`;
+  fetch('stories/stories.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(a=>{
+    list=(Array.isArray(a)?a:[]).filter(s=>s&&s.date&&s.image).sort((x,y)=>y.date.localeCompare(x.date));
+    if(!list.length){$('today').hidden=true;$('empty').hidden=false;return}
+    $('empty').hidden=true;
+    show(list.find(s=>s.date===todayKey)||list[0]);view();
+  }).catch(()=>{if(!list.length){$('today').hidden=true;$('empty').hidden=false}});
+}
+load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+addEventListener('pageshow',e=>{if(e.persisted)load()});
 
 window.claude?.use?.('downloads').then(x=>{dl=x}).catch(()=>{});
 }
 </script>
 </body>
 </html>
+
+</body></html>
